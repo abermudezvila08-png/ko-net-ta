@@ -65,4 +65,82 @@ for(let i=0;i<p.length;i++){let pulse=(Math.sin(time*2.1+pts[i].phase)+1)/2,rad=
 // center pulse with metallic/chromatic glow
 let grad=ctx.createRadialGradient(center[0],center[1],1,center[0],center[1],Math.min(cw,ch)*.17);grad.addColorStop(0,'#fff4bf44');grad.addColorStop(.22,'#ffd76a18');grad.addColorStop(.52,'#46d9ff12');grad.addColorStop(1,'transparent');ctx.fillStyle=grad;ctx.beginPath();ctx.arc(...center,Math.min(cw,ch)*.17,0,Math.PI*2);ctx.fill();ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.fillStyle='#dce5f0';ctx.shadowColor='#46d9ff';ctx.shadowBlur=9;ctx.fillText('Ko net ta',center[0],center[1]+5);ctx.shadowBlur=0;requestAnimationFrame(frame)}frame();
 </script>
+<script>
+/* CANDADO DE LICENCIA VTS · TOKEN FIRMADO RSA · VERBUM Tech Solution */
+(function(){
+var TAG='KNT',APP='Ko net ta',PUB='MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtZzB5CRTTEgxTf82nEkiF9L/Vau355yafF2Fz5sqwUKZ/P2AavbDse/xlTFd7qxWxvcrTTf/lOO6QAVagTs/xNvlzB88m4W87gLsKHojM0WizkY8MXjSSCGDOFclbfs/4wmXeCKR3r0y6j1qiKc6jTUynnsGwNDAwAoHIm67Gg4QNTW1huejkr3U73KP08+d+OLFqgLfDumWa1+WpvVWU9z5LTzag84rFm9U/8xp1+3Q0UX0mY4WUly0F4f+qotyNIL9lfh4HQVJffzpOgOmQtakibLdjwqwzaO0TwxtcFrG7an99xRfmOzkUNIpk1lUS5VKJXobvTPrXsmd/O5iNQIDAQAB',LKEY='vts_'+TAG.toLowerCase()+'_lic_v1',TKEY='vts_'+TAG.toLowerCase()+'_trial_v1',TCOOK='vts_'+TAG.toLowerCase()+'_trial',DIAS=30;
+function b64u(s){s=String(s).replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return atob(s)}
+function b2b(s){var a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a}
+function fp(){var s=(navigator.platform||'')+'|'+screen.width+'x'+screen.height+'|'+(navigator.language||''),h=2166136261,i;for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>13;h=Math.imul(h,0x5bd1e995);h^=h>>>15;return('0000000'+(h>>>0).toString(16)).slice(-8)}
+function lic(){try{return JSON.parse(localStorage.getItem(LKEY)||'null')}catch(e){return null}}
+function licSave(l){try{localStorage.setItem(LKEY,JSON.stringify(l))}catch(e){}}
+function deviceId(){var l=lic();if(l&&l.did)return l.did;var k=TAG+'-did-v1',d='';try{d=localStorage.getItem(k)||''}catch(e){}if(!d){d=TAG+'-'+Math.random().toString(36).slice(2,10).toUpperCase();try{localStorage.setItem(k,d)}catch(e){}}return d}
+function hoyISO(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+async function tokenValido(tok){
+ try{var p=String(tok).trim().split('.');if(p.length!==2)return null;
+ var body=b64u(p[0]),sig=b2b(b64u(p[1])),pl=JSON.parse(body);
+ var key=await crypto.subtle.importKey('spki',b2b(b64u(PUB)),{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
+ var okv=await crypto.subtle.verify({name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},key,sig,b2b(body));
+ if(!okv||pl.a!==TAG)return null;
+ if(!pl.x||pl.x<hoyISO())return null;
+ return pl;}catch(e){return null}
+}
+function trialStart(){var s=null;try{var t=JSON.parse(localStorage.getItem(TKEY)||'null');if(t&&t.start)s=t.start}catch(e){}
+ try{var m=document.cookie.match(new RegExp('(?:^|;\\s*)'+TCOOK+'=([0-9-]+)'));if(m&&(!s||m[1]<s))s=m[1]}catch(e){}return s}
+function cacheStart(){try{if(!window.caches)return Promise.resolve(null);return caches.open('vts_trial_'+TAG).then(function(c){return c.match('/vts_trial_'+TAG)}).then(function(r){return r?r.text():null}).catch(function(){return null})}catch(e){return Promise.resolve(null)}}
+function stampTrial(s){s=s||hoyISO();try{localStorage.setItem(TKEY,JSON.stringify({start:s}))}catch(e){}
+ try{document.cookie=TCOOK+'='+s+';max-age=31536000;SameSite=Lax;path=/'}catch(e){}
+ try{if(window.caches)caches.open('vts_trial_'+TAG).then(function(c){return c.put('/vts_trial_'+TAG,new Response(s))}).catch(function(){})}catch(e){}return s}
+function diasDe(start){if(!start)return 0;var a=new Date(start+'T00:00:00');return Math.floor((Date.now()-a.getTime())/86400000)}
+function refDe(){try{var r=new URLSearchParams(location.search).get('ref');return r?String(r).toUpperCase():''}catch(e){return ''}}
+function boot(){
+ var v=document.getElementById('vtslic-velo');if(v&&v.parentNode)v.parentNode.removeChild(v);
+ var l=lic();
+ var arrancar=function(){var r=refDe();if(r&&(!l||r!==l.padre)){l=l||{did:deviceId()};l.padre=r;licSave(l)}};
+ if(l&&l.tok){return tokenValido(l.tok).then(function(pl){
+  if(pl&&pl.d===l.did&&l.fp===fp()){arrancar();return Promise.resolve()}
+  return decidirPrueba()});}
+ return decidirPrueba();
+}
+function decidirPrueba(){
+ var s=trialStart();var guardado=false;
+ if(!s){s=stampTrial();guardado=true}
+ var decidir=function(extra){var use=extra&&(!s||extra<s)?extra:s;if(extra&&extra<s&&!guardado)stampTrial(extra);
+  if(diasDe(use)<DIAS){var r=refDe();if(r)licSave({did:deviceId(),padre:r});return}
+  candado(diasDe(use))};
+ return cacheStart().then(function(cs){decidir(cs)}).catch(function(){decidir(null)});
+}
+function candado(dias){
+ var d=document.createElement('div');d.id='vtslic-velo';
+ d.innerHTML='<div style="position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 25%,#171224,#0a0b0e 75%);display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,sans-serif">'
+ +'<div style="width:100%;max-width:420px;background:#131118;border:1px solid rgba(240,180,41,.4);border-radius:18px;padding:26px 22px;color:#e9e6f2;text-align:center">'
+ +'<div style="font-size:34px">\U0001f512</div><h2 style="font-size:18px;margin:8px 0 4px;font-weight:900">'+APP+' \u00b7 licencia VTS</h2>'
+ +'<p style="color:#a49ec2;font-size:12.5px;margin:0 0 14px;line-height:1.5">Tu prueba de '+DIAS+' d\u00edas '+(dias>=0?'termin\u00f3 hace '+dias+' d\u00eda(s)':'a\u00fan no empez\u00f3')+'. Pide tu token a VERBUM Tech Solution y p\u00e9galo aqu\u00ed: es un c\u00f3digo firmado para ESTE dispositivo.</p>'
+ +'<div style="background:#0d0c13;border:1px solid #262233;border-radius:10px;padding:8px 10px;font:700 12px monospace;color:#f0b429;word-break:break-all">'+deviceId()+'</div>'
+ +'<button id="vtslic-cop" style="margin:10px 0 0;padding:8px 12px;border-radius:9px;border:1px solid #262233;background:#131118;color:#e9e6f2;font-weight:700;cursor:pointer;width:100%">Copiar mi c\u00f3digo de dispositivo</button>'
+ +'<input id="vtslic-tok" placeholder="Pega aqu\u00ed tu token de licencia" style="width:100%;margin-top:10px;padding:10px 11px;border-radius:9px;border:1px solid #262233;background:#0d0c13;color:#e9e6f2;font-size:13px">'
+ +'<div id="vtslic-msg" style="color:#e5484d;font-size:12px;min-height:16px;margin:6px 0;font-weight:700"></div>'
+ +'<button id="vtslic-act" style="width:100%;padding:11px;border-radius:10px;border:none;background:linear-gradient(135deg,#ff7a1a,#f0b429);color:#1a0e00;font-weight:800;cursor:pointer;font-size:14px">Activar licencia</button></div></div>';
+ document.body.appendChild(d);
+ var cop=document.getElementById('vtslic-cop');
+ cop.onclick=function(){var txt='VTS \u00b7 '+APP+' \u00b7 dispositivo: '+deviceId();try{navigator.clipboard.writeText(txt)}catch(e){}cop.textContent='Copiado: p\u00e9galo en tu mensaje a VTS'};
+ document.getElementById('vtslic-act').onclick=activar;
+ document.getElementById('vtslic-tok').addEventListener('keydown',function(e){if(e.key==='Enter')activar()});
+}
+function activar(){
+ var msg=document.getElementById('vtslic-msg'),tok=document.getElementById('vtslic-tok').value.trim();
+ msg.textContent='Verificando firma del token\u2026';
+ tokenValido(tok).then(function(pl){
+  if(!pl){msg.textContent='Token no v\u00e1lido, de otra app o vencido.';return}
+  if(pl.d!==deviceId()){msg.textContent='Ese token es del dispositivo '+pl.d+'. Este equipo es '+deviceId()+'.';return}
+  var viejo=lic()||{};
+  licSave({did:deviceId(),tok:tok,exp:pl.x,nivel:pl.t||'',padre:viejo.padre||refDe(),fp:fp()});
+  msg.style.color='#2fbf71';msg.textContent='\u00a1Licencia activa hasta '+pl.x+'! Abriendo\u2026';
+  setTimeout(function(){location.reload()},700);
+ });
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+
+</script>
 </body></html>
